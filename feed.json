@@ -11,7 +11,7 @@
             "url": "http://example.com/2024/12/26/images/",
             "title": "Images",
             "date_published": "2024-12-26T14:46:49.000Z",
-            "content_html": "<p>This is a image test post.</p>\n<p><img data-src=\"https://raw.githubusercontent.com/mybookstores/images/main/006w2zMBly8hncb90mqrdj30l60bwwgn.jpg\" alt=\"\" /></p>\n<p><img data-src=\"https://raw.githubusercontent.com/mybookstores/images/main/006w2zMBly8hnatw8tac8j30n30czack.jpg\" alt=\"Caption\" /></p>\n<p><img data-src=\"https://raw.githubusercontent.com/mybookstores/images/main/006w2zMBly8hnatuzy3v8j30ku0bqq6b.jpg\" alt=\"\" /></p>\n<p><img data-src=\"https://raw.githubusercontent.com/mybookstores/images/main/006w2zMBly8hnatlzuc8vj30xc0irdk0.jpg\" alt=\"Small Picture\" /></p>\n",
+            "content_html": "<p>This is a image test post.</p>\n<p><img data-src=\"https://cdn.jsdelivr.net/gh/mybookstores/images@main/006w2zMBly8hncb90mqrdj30l60bwwgn.jpg\" alt=\"\" /></p>\n<p><img data-src=\"https://cdn.jsdelivr.net/gh/mybookstores/images@main/006w2zMBly8hnatw8tac8j30n30czack.jpg\" alt=\"Caption\" /></p>\n<p><img data-src=\"https://cdn.jsdelivr.net/gh/mybookstores/images@main/006w2zMBly8hnatuzy3v8j30ku0bqq6b.jpg\" alt=\"\" /></p>\n<p><img data-src=\"https://cdn.jsdelivr.net/gh/mybookstores/images@main/006w2zMBly8hnatlzuc8vj30xc0irdk0.jpg\" alt=\"Small Picture\" /></p>\n",
             "tags": []
         },
         {
