@@ -183,8 +183,7 @@ async function gh(path, opt={}){
   return r.json();
 }
 
-function parsePost(item){
-  const raw = decodeURIComponent(escape(atob(item.content.replace(/\n/g,''))));
+function parsePost(item, raw){
   const m = raw.match(/^---\s*\n([\s\S]*?)\n---\s*\n([\s\S]*)$/);
   const p = { name:item.name, path:item.path, sha:item.sha };
   if(!m){ p.title=item.name; p.body=raw; return p; }
@@ -200,9 +199,20 @@ function parsePost(item){
 function arr(v){ return Array.isArray(v)?v:(v?String(v).split(',').map(s=>s.trim()).filter(Boolean):[]); }
 
 async function loadPosts(){
-  const items = await gh('/repos/'+REPO+'/contents/'+POSTS_DIR+'?ref='+BRANCH);
-  posts = items.filter(i=>i.name.endsWith('.md')).map(parsePost)
-    .sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const items = (await gh('/repos/'+REPO+'/contents/'+POSTS_DIR+'?ref='+BRANCH))
+    .filter(i=>i.name.endsWith('.md'));
+  // 目录接口不返回 content,逐个用 contents API 拉取文件(并发 6 个)
+  const results = [];
+  for(let i=0;i<items.length;i+=6){
+    const chunk = items.slice(i,i+6);
+    const got = await Promise.all(chunk.map(async item=>{
+      const f = await gh('/repos/'+REPO+'/contents/'+POSTS_DIR+'/'+encodeURIComponent(item.name)+'?ref='+BRANCH);
+      const raw = new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+      return parsePost(item, raw);
+    }));
+    results.push(...got);
+  }
+  posts = results.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   renderList();
   showApp();
 }
