@@ -2,7 +2,7 @@ backend:
   name: github
   repo: mybookstores/mybookstores.github.io
   branch: main
-  oauth_client_id: "REPLACE_WITH_YOUR_OAUTH_CLIENT_ID"  # 见 admin/SETUP.md
+  oauth_client_id: "Ov23liXlaQEHL4gLyR0s"  # 见 admin/SETUP.md
   auth_type: pkce
 
 media_folder: "images/uploads"
