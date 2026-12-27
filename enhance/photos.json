@@ -1,0 +1,5 @@
+[
+  { "id": "p1", "url": "/images/avatar.jpg", "title": "我的头像", "album": "日常", "date": "2026-12-07" },
+  { "id": "p2", "url": "/images/play_disc.png", "title": "唱片", "album": "收藏", "date": "2026-12-06" },
+  { "id": "p3", "url": "/images/404.png", "title": "404 小可爱", "album": "日常", "date": "2026-12-05" }
+]
