@@ -13,7 +13,7 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 POSTS_DIR = os.path.join(ROOT, 'content', 'posts')
-TEMPLATE = os.path.join(ROOT, '2024', '12', '24', 'hello-world', 'index.html')
+TEMPLATE = os.path.join(ROOT, 'tools', 'templates', 'post.html')
 PER_PAGE = 10
 COVERS = [
     '/images/bg/006w2zMBly8hnatk2xn2lj30j60as0u5.jpg',
