@@ -1,33 +1,36 @@
-# Decap CMS 后台
+# Russian Cat 文章管理后台
 
-后台地址：`https://mybookstores.github.io/admin/`
+地址：`https://mybookstores.github.io/admin/`
 
-OAuth 已配置完成（Client ID 已填入 `admin/config.yml`，PKCE 模式），直接访问上面的地址用 GitHub 账号 `mybookstores` 登录即可。
+## 为什么不用 Decap CMS
 
-文章已全部导出为 `content/posts/*.md`，在后台登录后即可在线新增/编辑/删除文章。保存后 GitHub Actions 会自动把 Markdown 渲染成主题 HTML 并同步首页、分页、搜索索引，全程无需手动操作。
+Decap CMS 的 `github` backend 登录时硬编码走 `api.netlify.com/auth`，而 Netlify 已下线 Identity 和公共 OAuth 代理，GitHub Pages 上会 404。要用它必须自建 OAuth 代理（Cloudflare Worker / Vercel）。
 
-## 为什么还需要一步配置？
+这个后台改为**纯前端 + GitHub Contents API**，用你自己的 GitHub Personal Access Token（PAT）登录，无需任何 OAuth 代理或服务器，稳定可靠。
 
-Decap CMS 用 GitHub 登录需要你在 GitHub 上创建一个 **OAuth App**（GitHub 不允许通过 API 自动创建，必须网页手动点几下）。拿到 `Client ID` 填进配置即可，无需 Client Secret（PKCE 模式）。
+## 首次使用（约 1 分钟）
 
-## 步骤
+1. 打开 https://github.com/settings/tokens/new
+2. Note 填 `Russian Cat CMS`，Expiration 选 `No expiration`（或较长）
+3. 勾选 **`repo`**（完整仓库读写权限）
+4. 点 **Generate token**，复制 `ghp_` 开头的字符串
+5. 打开 `https://mybookstores.github.io/admin/`，粘贴 Token 点「登录并加载文章」
 
-1. 打开 https://github.com/settings/developers → **OAuth Apps** → **New OAuth App**
-2. 填写：
-   - **Application name**：`Russian Cat CMS`（随意）
-   - **Homepage URL**：`https://mybookstores.github.io`
-   - **Authorization callback URL**：`https://mybookstores.github.io/admin/`
-   - 勾选 **Enable Device Flow**（可选，方便 CLI）
-3. 点 **Register application**，复制生成的 **Client ID**（一串 `Ov23li...` 开头）
-4. 把 Client ID 填到 `admin/config.yml` 的 `oauth_client_id` 字段，提交到 main 分支。可以让我帮你填，或直接用 GitHub 网页编辑该文件。
+Token 只保存在你本机浏览器（localStorage），不上传任何第三方服务器。
 
-完成后来 `https://mybookstores.github.io/admin/`，用你的 GitHub 账号 `mybookstores` 登录即可管理文章。
+## 功能
 
-## 分支说明
-
-- `main`：新版博客（GitHub Pages 部署源，线上主页）
-- `hexo-original`：原 Hexo 博客完整备份，随时可查看或切回
+- **文章列表**：按日期倒序，搜索标题/分类/标签
+- **新建 / 编辑**：标题、日期、分类、标签、摘要、封面、Markdown 正文
+- **删除**：带确认
+- **图片上传**：上传到 `images/uploads/`，自动填入封面
+- **自动发布**：保存后提交到 `content/posts/*.md`，触发 `.github/workflows/build.yml` 渲染成主题 HTML 并同步首页/分页/搜索索引，约 1 分钟生效
 
 ## 提交身份
 
-所有提交（含 GitHub Actions 自动构建）均使用 `mybookstores <103930560+mybookstores@users.noreply.github.com>`，不带任何 AI 署名或 Co-authored-by。
+所有由后台提交的内容，作者均为 Token 所属 GitHub 账号（`mybookstores`），不带任何 AI 署名；GitHub Actions 构建提交也固定为 `mybookstores`。
+
+## 分支
+
+- `main`：新版博客（GitHub Pages 部署源，线上主页）
+- `hexo-original`：原 Hexo 博客完整备份

@@ -1,13 +1,334 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Russian Cat 文章管理</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Russian Cat · 文章管理</title>
+<style>
+  :root{
+    --bg:#fdfdfd; --card:#fff; --line:#eee; --text:#333; --muted:#888;
+    --pink:#ed6ea0; --red:#e9546b; --orange:#ec8c69; --soft:#fff5f8;
+    --shadow:0 4px 20px rgba(80,40,60,.08); --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+  a{color:var(--red);text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:8px;font-size:14px}
+  .hidden{display:none!important}
+
+  /* 登录 */
+  #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .login-card{width:100%;max-width:420px;background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:36px 32px;text-align:center;border:1px solid var(--line)}
+  .login-card img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid var(--soft);box-shadow:0 0 0 4px #fff,0 2px 10px rgba(0,0,0,.08)}
+  .login-card h1{margin:16px 0 4px;font-size:20px;font-weight:600}
+  .login-card p.sub{color:var(--muted);margin:0 0 24px;font-size:13px}
+  .login-card input{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:8px;font-size:14px;outline:none;margin-bottom:12px}
+  .login-card input:focus{border-color:var(--pink)}
+  .btn-primary{background:linear-gradient(135deg,var(--pink),var(--orange));color:#fff;width:100%;padding:11px;font-weight:600}
+  .btn-primary:hover{opacity:.92}
+  .tip{text-align:left;background:var(--soft);border-radius:8px;padding:12px 14px;font-size:12px;color:#8a5a6a;line-height:1.7;margin-top:18px}
+  .tip a{font-weight:600}
+  .err{color:var(--red);font-size:13px;margin-top:8px;min-height:18px}
+
+  /* 主界面 */
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:0 24px;height:60px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px}
+  .brand img{width:32px;height:32px;border-radius:50%;object-fit:cover}
+  .head-right{display:flex;align-items:center;gap:10px}
+  .btn{background:var(--soft);color:var(--red);padding:8px 14px;font-weight:600}
+  .btn:hover{background:#ffe9f0}
+  .btn-ghost{background:transparent;color:var(--muted);padding:8px 10px}
+  .btn-ghost:hover{color:var(--red)}
+  .btn-danger{background:#fff0f2;color:var(--red)}
+  .btn-danger:hover{background:#ffe0e5}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:24px}
+  .toolbar{display:flex;gap:10px;align-items:center;margin-bottom:18px}
+  .toolbar input{flex:1;max-width:340px;padding:9px 14px;border:1px solid var(--line);border-radius:8px;outline:none}
+  .toolbar input:focus{border-color:var(--pink)}
+  .count{color:var(--muted);font-size:13px;margin-left:auto}
+
+  .list{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .row{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid var(--line);transition:background .15s}
+  .row:last-child{border-bottom:none}
+  .row:hover{background:#fafafa}
+  .row .title{flex:1;min-width:0}
+  .row .title b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row .meta{color:var(--muted);font-size:12px;margin-top:4px;display:flex;gap:10px}
+  .tag{background:var(--soft);color:var(--red);padding:1px 7px;border-radius:5px;font-size:11px}
+  .row .ops{display:flex;gap:6px}
+  .row .ops button{padding:6px 10px;font-size:12px}
+
+  /* 编辑器 */
+  #editor{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .ed-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+  .ed-head h2{margin:0;font-size:18px}
+  .form-grid{display:grid;grid-template-columns:1fr 160px;gap:14px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600}
+  .field input,.field textarea{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:8px;outline:none;font-size:14px;font-family:inherit}
+  .field input:focus,.field textarea:focus{border-color:var(--pink)}
+  .field textarea{resize:vertical;min-height:64px}
+  .field .hint{font-size:11px;color:var(--muted);margin-top:4px}
+  .cover-row{display:flex;gap:10px;align-items:center}
+  .cover-row input{flex:1}
+  #body{min-height:360px;line-height:1.7;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+  .ed-actions{display:flex;gap:10px;margin-top:18px;align-items:center}
+  .ed-actions .btn-primary{width:auto;padding:10px 24px}
+  .msg{font-size:13px;color:var(--red);margin-left:6px}
+  .msg.ok{color:#2e9e6b}
+  .toast{position:fixed;bottom:24px;right:24px;background:#333;color:#fff;padding:12px 18px;border-radius:8px;box-shadow:var(--shadow);z-index:99;font-size:13px}
+</style>
 </head>
 <body>
-  <div id="nc-root"></div>
-  <script defer src="https://cdn.jsdelivr.net/npm/decap-cms@3.20.0/dist/decap-cms.js"
-          onerror="var s=document.createElement('script');s.src='https://unpkg.com/decap-cms@3.20.0/dist/decap-cms.js';document.body.appendChild(s)"></script>
+
+<!-- 登录 -->
+<div id="login">
+  <div class="login-card">
+    <img src="/images/avatar.jpg" alt="Sara">
+    <h1>Russian Cat · 文章管理</h1>
+    <p class="sub">用 GitHub Personal Access Token 登录，无需 OAuth 代理</p>
+    <input id="pat" type="password" placeholder="粘贴 GitHub PAT（ghp_ 开头）" autocomplete="off">
+    <button class="btn-primary" id="btn-login">登录并加载文章</button>
+    <div class="err" id="login-err"></div>
+    <div class="tip">
+      没有 PAT？到 <a href="https://github.com/settings/tokens/new?scopes=repo&description=Russian%20Cat%20CMS" target="_blank">GitHub → 生成 Token</a>，勾选 <b>repo</b> 权限，生成后复制粘贴到上方。<br>
+      Token 只保存在你本机浏览器，不会上传到任何第三方服务器。详见 <a href="SETUP.md" target="_blank">使用说明</a>。
+    </div>
+  </div>
+</div>
+
+<!-- 主界面 -->
+<div id="app" class="hidden">
+  <header>
+    <div class="brand"><img src="/images/avatar.jpg" alt=""><span>Russian Cat · 文章管理</span></div>
+    <div class="head-right">
+      <a class="btn-ghost" href="/" target="_blank">查看站点 ↗</a>
+      <button class="btn-ghost" id="btn-logout">退出</button>
+    </div>
+  </header>
+  <div class="wrap">
+    <!-- 列表视图 -->
+    <div id="view-list">
+      <div class="toolbar">
+        <input id="search" placeholder="搜索标题 / 分类 / 标签…">
+        <button class="btn" id="btn-new">+ 新建文章</button>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="list" id="post-list"></div>
+    </div>
+
+    <!-- 编辑视图 -->
+    <div id="view-editor" class="hidden">
+      <div id="editor">
+        <div class="ed-head">
+          <h2 id="ed-title">新建文章</h2>
+          <button class="btn-ghost" id="btn-back">← 返回列表</button>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>标题 *</label><input id="f-title" placeholder="文章标题"></div>
+          <div class="field"><label>日期 *</label><input id="f-date" type="date"></div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>分类（逗号分隔）</label><input id="f-cats" placeholder="Java"></div>
+          <div class="field"><label>标签（逗号分隔）</label><input id="f-tags" placeholder="Spring Boot,Java"></div>
+        </div>
+        <div class="field"><label>摘要</label><textarea id="f-summary" placeholder="一句话摘要，显示在首页卡片"></textarea></div>
+        <div class="field">
+          <label>封面图（可选）</label>
+          <div class="cover-row">
+            <input id="f-cover" placeholder="/images/bg/... 或留空自动分配">
+            <button class="btn" id="btn-upload">上传图片</button>
+            <input type="file" id="file-input" accept="image/*" class="hidden">
+          </div>
+          <div class="hint">留空则自动使用博客内置高清封面；上传的图片保存在 images/uploads/</div>
+        </div>
+        <div class="field">
+          <label>正文（Markdown）*</label>
+          <textarea id="body" placeholder="# 标题&#10;&#10;正文内容，支持 Markdown、代码块、列表…"></textarea>
+        </div>
+        <div class="ed-actions">
+          <button class="btn-primary" id="btn-save">保存并发布</button>
+          <button class="btn btn-danger" id="btn-del">删除</button>
+          <span class="msg" id="ed-msg"></span>
+        </div>
+        <div class="hint" style="margin-top:14px;color:#888">保存后会自动提交到 GitHub 仓库并触发构建，约 1 分钟后生效于 https://mybookstores.github.io/</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+const REPO = 'mybookstores/mybookstores.github.io';
+const BRANCH = 'main';
+const POSTS_DIR = 'content/posts';
+const API = 'https://api.github.com';
+let PAT = localStorage.getItem('rc_cms_pat') || '';
+let posts = [];        // {name, path, sha, title, date, cats, tags, summary, cover, body, slug}
+let editing = null;    // 原文件名(编辑时) 或 null(新建)
+
+const $ = id => document.getElementById(id);
+const enc = s => encodeURIComponent(s);
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.remove('hidden'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.add('hidden'),2800); }
+function apiHeaders(){ return { Authorization:'Bearer '+PAT, Accept:'application/vnd.github+json', 'Content-Type':'application/json' }; }
+
+async function gh(path, opt={}){
+  const r = await fetch(API+path, { ...opt, headers: apiHeaders() });
+  if(r.status===401) throw new Error('Token 无效或权限不足，请检查 PAT');
+  if(r.status===403) throw new Error('权限不足或 API 限流，请稍后重试');
+  if(!r.ok){ const e=await r.json().catch(()=>({message:r.status})); throw new Error(e.message||('HTTP '+r.status)); }
+  return r.json();
+}
+
+function parsePost(item){
+  const raw = decodeURIComponent(escape(atob(item.content.replace(/\n/g,''))));
+  const m = raw.match(/^---\s*\n([\s\S]*?)\n---\s*\n([\s\S]*)$/);
+  const p = { name:item.name, path:item.path, sha:item.sha };
+  if(!m){ p.title=item.name; p.body=raw; return p; }
+  const fm = m[1], body = m[2].replace(/^\n+/,'');
+  const get = key => { const mm = fm.match(new RegExp('^'+key+':\\s*(.*)$','m')); if(!mm) return ''; let v=mm[1].trim(); try{return JSON.parse(v)}catch{return v.replace(/^["']|["']$/g,'')} };
+  p.title = get('title'); p.date = String(get('date')||'').slice(0,10);
+  p.cats = get('categories'); p.tags = get('tags');
+  p.summary = get('summary'); p.cover = get('cover'); p.slug = get('slug');
+  p.body = body;
+  return p;
+}
+
+function arr(v){ return Array.isArray(v)?v:(v?String(v).split(',').map(s=>s.trim()).filter(Boolean):[]); }
+
+async function loadPosts(){
+  const items = await gh('/repos/'+REPO+'/contents/'+POSTS_DIR+'?ref='+BRANCH);
+  posts = items.filter(i=>i.name.endsWith('.md')).map(parsePost)
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  renderList();
+  showApp();
+}
+
+function showApp(){ $('login').classList.add('hidden'); $('app').classList.remove('hidden'); }
+function showList(){ $('view-list').classList.remove('hidden'); $('view-editor').classList.add('hidden'); }
+function showEditor(){ $('view-list').classList.add('hidden'); $('view-editor').classList.remove('hidden'); }
+
+function renderList(){
+  const q = ($('search').value||'').toLowerCase().trim();
+  const list = posts.filter(p=>!q || (p.title+' '+arr(p.cats).join(' ')+' '+arr(p.tags).join(' ')).toLowerCase().includes(q));
+  $('count').textContent = '共 '+posts.length+' 篇' + (q?' · 匹配 '+list.length+' 篇':'');
+  const box = $('post-list');
+  if(!list.length){ box.innerHTML='<div style="padding:40px;text-align:center;color:#888">暂无文章</div>'; return; }
+  box.innerHTML = list.map(p=>{
+    const tags = arr(p.tags).slice(0,3).map(t=>'<span class="tag">'+esc(t)+'</span>').join(' ');
+    return '<div class="row"><div class="title"><b>'+esc(p.title)+'</b><div class="meta">'
+      +'<span>'+esc(p.date)+'</span><span>分类：'+esc(arr(p.cats).join('/')||'-')+'</span>'+tags+'</div></div>'
+      +'<div class="ops"><button class="btn" data-edit="'+esc(p.name)+'">编辑</button>'
+      +'<button class="btn btn-danger" data-del="'+esc(p.name)+'">删除</button></div></div>';
+  }).join('');
+  box.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEditor(b.dataset.edit));
+  box.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>delPost(b.dataset.del));
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function openEditor(name){
+  editing = name || null;
+  const p = name ? posts.find(x=>x.name===name) : null;
+  $('ed-title').textContent = p ? '编辑文章' : '新建文章';
+  $('f-title').value = p?.title || '';
+  $('f-date').value = p?.date || new Date().toISOString().slice(0,10);
+  $('f-cats').value = arr(p?.cats).join(', ') || 'Java';
+  $('f-tags').value = arr(p?.tags).join(', ');
+  $('f-summary').value = p?.summary || '';
+  $('f-cover').value = p?.cover || '';
+  $('body').value = p?.body || '';
+  $('ed-msg').textContent=''; $('ed-msg').className='msg';
+  $('btn-del').classList.toggle('hidden', !p);
+  showEditor();
+  window.scrollTo(0,0);
+}
+
+function buildMarkdown(){
+  const title=$('f-title').value.trim(), date=$('f-date').value, summary=$('f-summary').value.trim();
+  const cats=arr($('f-cats').value.split(',')), tags=arr($('f-tags').value.split(','));
+  const cover=$('f-cover').value.trim(), body=$('body').value.trim();
+  if(!title||!date||!body) throw new Error('标题、日期、正文不能为空');
+  const slug = (editing && editing.replace(/\.md$/,'')) || ('slug-'+date.replace(/-/g,''));
+  const fm = [
+    'title: '+JSON.stringify(title),
+    'date: '+JSON.stringify(date),
+    'categories: '+JSON.stringify(cats),
+    'tags: '+JSON.stringify(tags),
+    'summary: '+JSON.stringify(summary),
+    'slug: '+JSON.stringify(slug),
+  ];
+  if(cover) fm.push('cover: '+JSON.stringify(cover));
+  return { name:slug+'.md', content:'---\n'+fm.join('\n')+'\n---\n\n'+body+'\n' };
+}
+
+function b64(s){
+  const bytes = new TextEncoder().encode(s);
+  let bin=''; for(const b of bytes) bin+=String.fromCharCode(b);
+  return btoa(bin);
+}
+
+async function savePost(){
+  const msg=$('ed-msg'); msg.className='msg'; msg.textContent='保存中…';
+  try{
+    const {name,content}=buildMarkdown();
+    const path=POSTS_DIR+'/'+name;
+    const sha = editing ? (posts.find(x=>x.name===editing)?.sha) : undefined;
+    const payload = { message:(sha?'Update':'Add')+' post: '+$('f-title').value.trim(), content:b64(content), branch:BRANCH };
+    if(sha) payload.sha=sha;
+    await gh('/repos/'+REPO+'/contents/'+path, {method:'PUT', body:JSON.stringify(payload)});
+    // 若改了文件名(新建时 slug 由日期决定),无需额外处理
+    msg.className='msg ok'; msg.textContent='已保存，正在构建…';
+    toast('文章已保存，约 1 分钟后上线');
+    await loadPosts();
+    showList();
+  }catch(e){ msg.className='msg'; msg.textContent=e.message; }
+}
+
+async function delPost(name){
+  const p=posts.find(x=>x.name===name);
+  if(!confirm('确定删除《'+(p?.title||name)+'》？此操作会提交到 GitHub 仓库。')) return;
+  try{
+    const sha=p.sha;
+    await gh('/repos/'+REPO+'/contents/'+POSTS_DIR+'/'+encodeURIComponent(name),
+      {method:'DELETE', body:JSON.stringify({message:'Delete post: '+(p?.title||name), sha, branch:BRANCH})});
+    toast('已删除'); await loadPosts();
+  }catch(e){ toast('删除失败：'+e.message); }
+}
+
+async function uploadFile(file){
+  try{
+    const path='images/uploads/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+    const buf=await file.arrayBuffer();
+    let bin=''; const bytes=new Uint8Array(buf); for(let i=0;i<bytes.length;i+=8192) bin+=String.fromCharCode(...bytes.slice(i,i+8192));
+    await gh('/repos/'+REPO+'/contents/'+path, {method:'PUT', body:JSON.stringify({
+      message:'Upload image via CMS', content:btoa(bin), branch:BRANCH })});
+    const url='https://raw.githubusercontent.com/'+REPO+'/'+BRANCH+'/'+path;
+    $('f-cover').value=url;
+    toast('图片已上传');
+  }catch(e){ toast('上传失败：'+e.message); }
+}
+
+// 事件
+$('btn-login').onclick=async()=>{
+  const v=$('pat').value.trim(); $('login-err').textContent='';
+  if(!v.startsWith('ghp_') && !v.startsWith('github_pat_')){ $('login-err').textContent='请输入 ghp_ 或 github_pat_ 开头的 Token'; return; }
+  PAT=v;
+  try{ await gh('/user'); localStorage.setItem('rc_cms_pat',PAT); await loadPosts(); toast('登录成功'); }
+  catch(e){ $('login-err').textContent=e.message; }
+};
+$('btn-logout').onclick=()=>{ localStorage.removeItem('rc_cms_pat'); PAT=''; $('pat').value=''; $('app').classList.add('hidden'); $('login').classList.remove('hidden'); };
+$('btn-new').onclick=()=>openEditor(null);
+$('btn-back').onclick=showList;
+$('btn-save').onclick=savePost;
+$('btn-del').onclick=()=>editing && delPost(editing);
+$('search').oninput=renderList;
+$('btn-upload').onclick=()=>$('file-input').click();
+$('file-input').onchange=e=>{ if(e.target.files[0]) uploadFile(e.target.files[0]); e.target.value=''; };
+
+if(PAT){ $('btn-login').textContent='登录中…'; gh('/user').then(()=>loadPosts()).catch(()=>{ $('btn-login').textContent='登录并加载文章'; }); }
+</script>
 </body>
 </html>
