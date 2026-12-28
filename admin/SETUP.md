@@ -24,7 +24,9 @@ Token 只保存在你本机浏览器（localStorage），不上传任何第三�
 - **新建 / 编辑**：标题、日期、分类、标签、摘要、封面、Markdown 正文
 - **删除**：带确认
 - **图片上传**：上传到 `images/uploads/`，自动填入封面
-- **自动发布**：保存后提交到 `content/posts/*.md`，触发 `.github/workflows/build.yml` 渲染成主题 HTML 并同步首页/分页/搜索索引，约 1 分钟生效
+- **自动发布**：保存后提交到 `content/posts/*.md`，触发 `.github/workflows/build.yml`；构建脚本 `tools/cms_rebuild.py` 以 md 为唯一真相源，同步文章页、首页分页、归档、分类、标签、订阅源、搜索索引、侧栏计数、随机文章、上下篇导航，约 1 分钟生效
+- **同日多篇**：新建文章按日期生成 slug，若当天已有文章会自动追加 `-2` / `-3` 后缀，不会覆盖已有文章
+- **图片上传**：单张限制 900KB（GitHub Contents API 限制），封面使用同源相对路径
 
 ## 提交身份
 

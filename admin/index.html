@@ -177,9 +177,12 @@ function apiHeaders(){ return { Authorization:'Bearer '+PAT, Accept:'application
 
 async function gh(path, opt={}){
   const r = await fetch(API+path, { ...opt, headers: apiHeaders() });
-  if(r.status===401) throw new Error('Token 无效或权限不足，请检查 PAT');
-  if(r.status===403) throw new Error('权限不足或 API 限流，请稍后重试');
-  if(!r.ok){ const e=await r.json().catch(()=>({message:r.status})); throw new Error(e.message||('HTTP '+r.status)); }
+  if(r.status===401) throw new Error('Token 无效或已过期，请重新生成 PAT（需勾选 repo 权限）');
+  if(r.status===403) throw new Error('权限不足或 GitHub API 限流，请稍后再试');
+  if(r.status===404) throw new Error('找不到仓库或文件，请确认 Token 有该仓库的权限');
+  if(r.status===409) throw new Error('提交冲突，请刷新列表后重试');
+  if(r.status===422) throw new Error('同名文件已存在或内容校验失败，请换一个标题/日期');
+  if(!r.ok){ const e=await r.json().catch(()=>({message:r.status})); throw new Error('GitHub 返回错误：'+(e.message||('HTTP '+r.status))); }
   return r.json();
 }
 
@@ -196,7 +199,12 @@ function parsePost(item, raw){
   return p;
 }
 
-function arr(v){ return Array.isArray(v)?v:(v?String(v).split(',').map(s=>s.trim()).filter(Boolean):[]); }
+// 数组也要逐项 trim:编辑器里用 ", " 拼接,保存时 split(',') 会留下前导空格,
+// 早期版本对数组直接返回,导致 ' Java' 这类标签被当作新标签,凭空多出标签页
+function arr(v){
+  const list = Array.isArray(v) ? v : (v ? String(v).split(',') : []);
+  return list.map(s=>String(s).trim()).filter(Boolean);
+}
 
 async function loadPosts(){
   const items = (await gh('/repos/'+REPO+'/contents/'+POSTS_DIR+'?ref='+BRANCH))
@@ -256,12 +264,22 @@ function openEditor(name){
   window.scrollTo(0,0);
 }
 
+// 新建文章时按日期生成 slug;同一天已存在文章则自动加 -2/-3 后缀,
+// 避免 PUT 到已有路径却不带 sha 导致 422「sha wasn't supplied」
+function uniqueSlug(date){
+  const used=new Set(posts.map(p=>p.name.replace(/\.md$/,'')));
+  const base='slug-'+date.replace(/-/g,'');
+  if(!used.has(base)) return base;
+  let n=2; while(used.has(base+'-'+n)) n++;
+  return base+'-'+n;
+}
+
 function buildMarkdown(){
   const title=$('f-title').value.trim(), date=$('f-date').value, summary=$('f-summary').value.trim();
   const cats=arr($('f-cats').value.split(',')), tags=arr($('f-tags').value.split(','));
   const cover=$('f-cover').value.trim(), body=$('body').value.trim();
   if(!title||!date||!body) throw new Error('标题、日期、正文不能为空');
-  const slug = (editing && editing.replace(/\.md$/,'')) || ('slug-'+date.replace(/-/g,''));
+  const slug = editing ? editing.replace(/\.md$/,'') : uniqueSlug(date);
   const fm = [
     'title: '+JSON.stringify(title),
     'date: '+JSON.stringify(date),
@@ -309,15 +327,18 @@ async function delPost(name){
 }
 
 async function uploadFile(file){
+  // GitHub Contents API 对 base64 内容有约 1MB 的实际限制
+  if(file.size > 900*1024){ toast('图片超过 900KB，请先压缩再上传'); return; }
   try{
     const path='images/uploads/'+Date.now()+'_'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
     const buf=await file.arrayBuffer();
-    let bin=''; const bytes=new Uint8Array(buf); for(let i=0;i<bytes.length;i+=8192) bin+=String.fromCharCode(...bytes.slice(i,i+8192));
+    let bin=''; const bytes=new Uint8Array(buf);
+    for(let i=0;i<bytes.length;i+=8192) bin+=String.fromCharCode.apply(null, bytes.subarray(i,i+8192));
     await gh('/repos/'+REPO+'/contents/'+path, {method:'PUT', body:JSON.stringify({
       message:'Upload image via CMS', content:btoa(bin), branch:BRANCH })});
-    const url='https://raw.githubusercontent.com/'+REPO+'/'+BRANCH+'/'+path;
-    $('f-cover').value=url;
-    toast('图片已上传');
+    // 用同源相对路径,避免 raw.githubusercontent.com 在国内加载不稳定
+    $('f-cover').value='/'+path;
+    toast('图片已上传，封面已填入');
   }catch(e){ toast('上传失败：'+e.message); }
 }
 
@@ -338,7 +359,13 @@ $('search').oninput=renderList;
 $('btn-upload').onclick=()=>$('file-input').click();
 $('file-input').onchange=e=>{ if(e.target.files[0]) uploadFile(e.target.files[0]); e.target.value=''; };
 
-if(PAT){ $('btn-login').textContent='登录中…'; gh('/user').then(()=>loadPosts()).catch(()=>{ $('btn-login').textContent='登录并加载文章'; }); }
+if(PAT){
+  $('btn-login').textContent='登录中…';
+  gh('/user').then(()=>loadPosts()).catch(e=>{
+    $('btn-login').textContent='登录并加载文章';
+    $('login-err').textContent=e.message+'（可重新粘贴新 Token）';
+  });
+}
 </script>
 </body>
 </html>

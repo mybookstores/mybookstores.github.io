@@ -232,27 +232,13 @@ def rebuild_search_index():
 
 
 def main():
-    tpl = open(TEMPLATE, encoding='utf-8').read()
-    n = 0
-    for fp in sorted(glob.glob(os.path.join(POSTS_DIR, '*.md'))):
-        raw = open(fp, encoding='utf-8').read()
-        m = re.match(r'^---\s*\n(.*?)\n---\s*\n(.*)$', raw, re.S)
-        if not m:
-            continue
-        fm = yaml.safe_load(m.group(1)) or {}
-        body = m.group(2)
-        date = str(fm.get('date', ''))[:10]
-        if not re.match(r'\d{4}-\d{2}-\d{2}', date):
-            date = datetime.now().strftime('%Y-%m-%d')
-        slug = fm.get('slug') or os.path.splitext(os.path.basename(fp))[0]
-        y, mo, d = date.split('-')
-        url = f'/{y}/{mo}/{d}/{slug}/'
-        render_post(fm, body, tpl, os.path.join(ROOT, y, mo, d, slug), url)
-        n += 1
-    posts = collect_all_posts()
-    rebuild_home_pagination(posts)
-    rebuild_search_index()
-    print(f'CMS 构建完成:渲染 {n} 篇 Markdown,全站 {len(posts)} 篇文章,分页与搜索索引已同步')
+    """入口保留给 .github/workflows/build.yml;实际重建逻辑在 cms_rebuild.py。
+    cms_rebuild 以 content/posts/*.md 为唯一真相源,并且复用现有页面作模板,
+    避免把本地精修过的 post-nav / rpost / 卡片结构冲掉。"""
+    import sys
+    sys.dont_write_bytecode = True   # 避免 Actions 的 git add -A 把 __pycache__ 提交进仓库
+    import cms_rebuild
+    cms_rebuild.main()
 
 
 if __name__ == '__main__':

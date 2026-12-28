@@ -12,7 +12,7 @@
 <!-- GEN_RSS_START -->
     <entry>
         <id>http://example.com/2026/12/20/slug-20261220/</id>
-        <title>Spring Boot 3 升级记:javax 全红之后我干了什么</title>
+        <title>Spring Boot 3 升级记:javax 123全红之后我干了什么</title>
         <link rel="alternate" href="http://example.com/2026/12/20/slug-20261220/"/>
         <category term="Java"/>
         <content type="html">把老项目从 Spring Boot 2.7 升到 3.2,一编译几百个 javax.servlet 全变红,记录一下真实的处理过程。</content>
