@@ -8,8 +8,16 @@
     <author>
       <name>Sara</name>
     </author>
-    <updated>2026-12-20T04:00:00.000Z</updated>
+    <updated>2026-12-28T04:00:00.000Z</updated>
 <!-- GEN_RSS_START -->
+    <entry>
+        <id>http://example.com/2026/12/28/slug-20261228/</id>
+        <title>一个正则把 CPU 打到 100%,回溯是怎么发生的</title>
+        <link rel="alternate" href="http://example.com/2026/12/28/slug-20261228/"/>
+        <category term="Java"/>
+        <content type="html">log-cleaner 的 CPU 告警,jstack 里一水儿 Pattern$Curly.match0,顺着栈找到一行嵌套量词的正则,做长度梯度计时后换掉了它。</content>
+        <updated>2026-12-28T04:00:00.000Z</updated>
+    </entry>
     <entry>
         <id>http://example.com/2026/12/20/slug-20261220/</id>
         <title>Spring Boot 3 升级记:javax 123全红之后我干了什么</title>
@@ -75,6 +83,14 @@
         <updated>2026-09-15T04:00:00.000Z</updated>
     </entry>
     <entry>
+        <id>http://example.com/2026/09/02/slug-20260902/</id>
+        <title>Maven 多模块构建顺序不对,本地能过 CI 就炸</title>
+        <link rel="alternate" href="http://example.com/2026/09/02/slug-20260902/"/>
+        <category term="Java"/>
+        <content type="html">CI 换模板加了 -T 2 之后报找不到 rc-common 的 SNAPSHOT,查下来是本地 ~/.m2 有残留 jar 而干净容器里没有,构建顺序也没推对。</content>
+        <updated>2026-09-02T04:00:00.000Z</updated>
+    </entry>
+    <entry>
         <id>http://example.com/2026/08/31/slug-20260831/</id>
         <title>Jackson 序列化 LocalDateTime 报错,还有 Long 精度丢失</title>
         <link rel="alternate" href="http://example.com/2026/08/31/slug-20260831/"/>
@@ -97,6 +113,14 @@
         <category term="Java"/>
         <content type="html">从一次并发 put 导致的 CPU 100% 聊聊 HashMap 的扩容机制,以及为什么 JDK 8 改了。</content>
         <updated>2026-07-28T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2026/07/16/slug-20260716/</id>
+        <title>PyG 装上了跑不起来,CUDA 和 torch 版本对不上</title>
+        <link rel="alternate" href="http://example.com/2026/07/16/slug-20260716/"/>
+        <category term="图机器学习"/>
+        <content type="html">新机器上配 PyG 跑 GAT,import 都过了但一调 torch_scatter 就炸,折腾半天是 torch 的 cu117 和扩展的 cu118 wheel 混装了。</content>
+        <updated>2026-07-16T04:00:00.000Z</updated>
     </entry>
     <entry>
         <id>http://example.com/2026/07/10/slug-20260710/</id>
@@ -123,6 +147,14 @@
         <updated>2026-06-09T04:00:00.000Z</updated>
     </entry>
     <entry>
+        <id>http://example.com/2026/06/02/slug-20260602/</id>
+        <title>双写迁移数据,对账脚本揪出 372 条不一致</title>
+        <link rel="alternate" href="http://example.com/2026/06/02/slug-20260602/"/>
+        <category term="数据库"/>
+        <content type="html">订单表双写两周准备切流,自己写的分片对账脚本跑出 372 条差异,按字段分组查下去是三类完全不同的问题。</content>
+        <updated>2026-06-02T04:00:00.000Z</updated>
+    </entry>
+    <entry>
         <id>http://example.com/2026/05/22/slug-20260522/</id>
         <title>Linux 上文件名大小写导致的 500,本地 Windows 一点事没有</title>
         <link rel="alternate" href="http://example.com/2026/05/22/slug-20260522/"/>
@@ -137,6 +169,14 @@
         <category term="Java"/>
         <content type="html">单元测试越写越多,跑一轮要三四分钟,记录几个真实有效的提速手段和踩过的坑。</content>
         <updated>2026-05-06T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2026/04/30/slug-20260430/</id>
+        <title>单测里时间总对不上,给服务注入了一个 Clock</title>
+        <link rel="alternate" href="http://example.com/2026/04/30/slug-20260430/"/>
+        <category term="Java"/>
+        <content type="html">优惠券过期判断的单测在 CI 上一周红三四次,查下来是代码里到处直接取系统时钟,我把 Clock 注入进去后用例不再靠 sleep 赌时间。</content>
+        <updated>2026-04-30T04:00:00.000Z</updated>
     </entry>
     <entry>
         <id>http://example.com/2026/04/18/slug-20260418/</id>
@@ -155,6 +195,14 @@
         <updated>2026-03-30T04:00:00.000Z</updated>
     </entry>
     <entry>
+        <id>http://example.com/2026/03/19/slug-20260319/</id>
+        <title>抓包查一个偶发 502,最后落在 SNI 上</title>
+        <link rel="alternate" href="http://example.com/2026/03/19/slug-20260319/"/>
+        <category term="网络"/>
+        <content type="html">每千次请求蹦三五个 502,守了两天包发现变量版 proxy_pass 把 IP 当 SNI 发,上游没匹配到 vhost。</content>
+        <updated>2026-03-19T04:00:00.000Z</updated>
+    </entry>
+    <entry>
         <id>http://example.com/2026/03/11/slug-20260311/</id>
         <title>自己写一个 spring-boot-starter,搞懂自动配置到底怎么运转</title>
         <link rel="alternate" href="http://example.com/2026/03/11/slug-20260311/"/>
@@ -169,6 +217,158 @@
         <category term="图机器学习"/>
         <content type="html">复现一篇节点分类论文时准确率始终对不上,最后追到 split、归一化和随机种子三个细节。</content>
         <updated>2026-02-20T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2026/02/06/slug-20260206/</id>
+        <title>Pod 老被 OOMKilled,可 JVM 堆根本没到 Xmx</title>
+        <link rel="alternate" href="http://example.com/2026/02/06/slug-20260206/"/>
+        <category term="DevOps"/>
+        <content type="html">Pod 九天被 OOMKilled 四次,堆才 3.2G,cgroup 和 NMT 把账算清,是 Netty 直接内存没设上限。</content>
+        <updated>2026-02-06T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2026/01/23/slug-20260123/</id>
+        <title>日志打太多把 CPU 打满了,logback 异步队列没配好</title>
+        <link rel="alternate" href="http://example.com/2026/01/23/slug-20260123/"/>
+        <category term="Java"/>
+        <content type="html">导出一跑 CPU 就到 87%,jstack 和火焰图指向 logback,查到 %line 抓栈和队列默认丢弃,改完回到 19%。</content>
+        <updated>2026-01-23T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2026/01/09/slug-20260109/</id>
+        <title>Docker 镜像 1.2G,.dockerignore 和分层之后剩 180M</title>
+        <link rel="alternate" href="http://example.com/2026/01/09/slug-20260109/"/>
+        <category term="DevOps"/>
+        <content type="html">CI 推镜像要三分多钟,docker history 翻出 .git,补忽略清单、拆 COPY 顺序、换多阶段后剩 180MB。</content>
+        <updated>2026-01-09T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2025/12/11/slug-20251211/</id>
+        <title>一个接口超时,顺着 Feign 和网关查了四层超时配置</title>
+        <link rel="alternate" href="http://example.com/2025/12/11/slug-20251211/"/>
+        <category term="Java"/>
+        <content type="html">订单确认接口频繁 504,拿网关和业务日志的时间戳对齐,把四层超时配置重排一遍,504 从 2100 多掉到 17 次。</content>
+        <updated>2025-12-11T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2025/11/19/slug-20251119/</id>
+        <title>重复扣款之后,我们给接口补了唯一索引和状态机</title>
+        <link rel="alternate" href="http://example.com/2025/11/19/slug-20251119/"/>
+        <category term="数据库"/>
+        <content type="html">客服转来 3 笔重复扣款,清掉 17 条历史重复行后加唯一索引,再把状态流转改成 CAS。</content>
+        <updated>2025-11-19T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2025/10/24/slug-20251024/</id>
+        <title>@Scheduled 在两台机器上都跑了,补了个分布式锁</title>
+        <link rel="alternate" href="http://example.com/2025/10/24/slug-20251024/"/>
+        <category term="Java"/>
+        <content type="html">凌晨 2 点的对账任务在两台 pod 上各跑了一遍,生成两份文件,用 Redisson 加锁后又撞上锁过期,改成看门狗续期才收住。</content>
+        <updated>2025-10-24T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2025/10/06/slug-20251006/</id>
+        <title>泛型擦除把 List 里的类型弄丢了,反序列化全是 LinkedHashMap</title>
+        <link rel="alternate" href="http://example.com/2025/10/06/slug-20251006/"/>
+        <category term="Java"/>
+        <content type="html">规则接口报 ClassCastException,断点里全是 LinkedHashMap,泛型擦除后改成传 TypeReference。</content>
+        <updated>2025-10-06T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2025/09/12/slug-20250912/</id>
+        <title>CI 构建时快时慢,是缓存 key 写错了</title>
+        <link rel="alternate" href="http://example.com/2025/09/12/slug-20250912/"/>
+        <category term="DevOps"/>
+        <content type="html">同一个 commit 重跑 build 时快时慢,查到 hashFiles 路径写错让缓存 key 变空串,修好 key 后耗时稳了。</content>
+        <updated>2025-09-12T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2025/08/22/slug-20250822/</id>
+        <title>读 MySQL 死锁日志:两个事务更新顺序反了</title>
+        <link rel="alternate" href="http://example.com/2025/08/22/slug-20250822/"/>
+        <category term="数据库"/>
+        <content type="html">履约服务频繁报 1213 死锁,翻死锁日志发现两个事务更新顺序反了,统一按主键排序后基本不再出现。</content>
+        <updated>2025-08-22T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2025/08/01/slug-20250801/</id>
+        <title>Redis 一个 800 万成员的 zset,DEL 把服务卡了 2 秒</title>
+        <link rel="alternate" href="http://example.com/2025/08/01/slug-20250801/"/>
+        <category term="Redis"/>
+        <content type="html">每晚接口 P99 尖刺两秒,SLOWLOG 抓到 DEL 日榜 zset 耗时 2104338 微秒,换 UNLINK 后尖刺消失。</content>
+        <updated>2025-08-01T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2025/07/07/slug-20250707/</id>
+        <title>磁盘满了但 du 找不到大文件:lsof 里的 deleted</title>
+        <link rel="alternate" href="http://example.com/2025/07/07/slug-20250707/"/>
+        <category term="DevOps"/>
+        <content type="html">凌晨磁盘告警 98%,du 只算出 22 G,逐个排除 inode 和保留块后靠 lsof 揪出被进程持有的 17.6 G 已删除日志。</content>
+        <updated>2025-07-07T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2025/06/18/slug-20250618/</id>
+        <title>前端首屏 4 秒,拆包之后掉到 1.1 秒</title>
+        <link rel="alternate" href="http://example.com/2025/06/18/slug-20250618/"/>
+        <category term="前端"/>
+        <content type="html">移动端首屏 FCP 4.0 秒,先白折腾了图片和 HTTP/2,用 analyzer 看清主包里塞了什么之后逐项拆包,降到 1.1 秒。</content>
+        <updated>2025-06-18T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2025/05/30/slug-20250530/</id>
+        <title>Python 读 GBK 日志满屏乱码,编码这事不能靠猜</title>
+        <link rel="alternate" href="http://example.com/2025/05/30/slug-20250530/"/>
+        <category term="工具链"/>
+        <content type="html">把老 Windows 机器上的 11 万行日志导进 ES,utf-8 解码炸了之后连猜错三次编码,换成 gb18030 才把字节兜住。</content>
+        <updated>2025-05-30T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2025/05/09/slug-20250509/</id>
+        <title>给博客上 HTTPS,证书链不完整把部分安卓机挡在门外</title>
+        <link rel="alternate" href="http://example.com/2025/05/09/slug-20250509/"/>
+        <category term="网络"/>
+        <content type="html">博客切 HTTPS 后几台安卓机报证书不受信任,openssl 打出证书链发现 Nginx 只发了叶证书,改用 fullchain 才通。</content>
+        <updated>2025-05-09T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2025/04/16/slug-20250416/</id>
+        <title>Elasticsearch 深分页报 Result window is too large</title>
+        <link rel="alternate" href="http://example.com/2025/04/16/slug-20250416/"/>
+        <category term="数据库"/>
+        <content type="html">后台报 Result window is too large,调大窗口把堆打高,改用 PIT 加 search_after 才稳住。</content>
+        <updated>2025-04-16T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2025/03/27/slug-20250327/</id>
+        <title>Spring Security 升到 6 之后接口全 403,查了两天</title>
+        <link rel="alternate" href="http://example.com/2025/03/27/slug-20250327/"/>
+        <category term="Java"/>
+        <content type="html">Boot 升 3.2 后接口全 403,DEBUG 日志显示认证是空的,JwtAuthFilter 被注册到了过滤链外。</content>
+        <updated>2025-03-27T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2025/03/05/slug-20250305/</id>
+        <title>git rebase 把同事的提交弄丢了,用 reflog 捞回来</title>
+        <link rel="alternate" href="http://example.com/2025/03/05/slug-20250305/"/>
+        <category term="工具链"/>
+        <content type="html">共用分支 rebase 强推覆盖了同事三个 commit,用 reflog 找回 hash 后 cherry-pick 回来。</content>
+        <updated>2025-03-05T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2025/02/14/slug-20250214/</id>
+        <title>Kafka 消费者反复 rebalance,原来是单条处理超时</title>
+        <link rel="alternate" href="http://example.com/2025/02/14/slug-20250214/"/>
+        <category term="DevOps"/>
+        <content type="html">风控消费组 lag 涨到 12 万,反复 rebalance,调 session 超时没用,最后是单条慢调用拖过了 poll 间隔。</content>
+        <updated>2025-02-14T04:00:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>http://example.com/2025/01/08/slug-20250108/</id>
+        <title>JVM OOM 那晚,用 MAT 翻出一个 static Map 缓存</title>
+        <link rel="alternate" href="http://example.com/2025/01/08/slug-20250108/"/>
+        <category term="Java"/>
+        <content type="html">订单服务凌晨 OOM,加内存没用,用 MAT 翻出只 put 不删的 static 缓存,换成 Caffeine 后老年代稳住。</content>
+        <updated>2025-01-08T04:00:00.000Z</updated>
     </entry>
 <!-- GEN_RSS_END -->
 </feed>

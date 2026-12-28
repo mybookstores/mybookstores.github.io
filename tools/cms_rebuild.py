@@ -183,6 +183,9 @@ def update_post_page(base, p):
     # canonical
     base = re.sub(r'(<link rel="canonical" href=")[^"]+(")',
                   lambda m: m.group(1) + BASE + p['url'] + m.group(2), base, count=1)
+    # PJAX 高亮用的 LOCAL.path,模板里遗留的是 2024/12/24/hello-world/
+    base = re.sub(r'(var LOCAL=\{path:")[^"]*(")',
+                  lambda m: m.group(1) + p['url'].lstrip('/') + m.group(2), base, count=1)
     # 正文(仅当 Markdown 渲染结果确实变化时才替换,避免无谓重写整站)
     body_m = re.search(r'(<div class="body md" itemprop="articleBody">)(.*?)(</div><footer>)', base, re.S)
     if body_m and _norm_html(body_m.group(2)) != _norm_html(body_html):
@@ -299,9 +302,14 @@ def replace_main(shell, inner):
     body_start = k + len('<div class="collapse wrap">')
     tail = '</div></div>'
     e = main.rfind(tail)
-    if e == -1:
-        e = len(main)
-    new_main = main[:body_start] + inner + main[e:]
+    if e != -1:
+        new_main = main[:body_start] + inner + main[e:]
+    else:
+        # 模板(如年归档)尾部是 ...</article></div><nav ...>...</nav></div>,
+        # 连续两个 </div> 的锚点不存在。此时只取最后一个 </div> 作为 #main 闭合,
+        # 并补回 .collapse.wrap 的闭合;模板自带的分页导航不该带进新页面。
+        e = main.rfind('</div>')
+        new_main = main[:body_start] + inner + '</div>' + (main[e:] if e != -1 else '</div>')
     return shell[:i] + new_main + shell[j:]
 
 
@@ -312,10 +320,14 @@ def write_index_page(rel, tpl_name, inner):
     if shell is None:
         return
     out = replace_main(shell, inner)
-    # 顶层索引页 canonical 校正
-    canonical = BASE + '/' + (rel + '/' if rel else '')
+    # 顶层索引页 canonical / LOCAL.path 校正
+    # 新建页若套用模板,会继承模板的 path:"archives/2024/...",导致 PJAX 高亮错乱
+    relpath = rel + '/' if rel else ''
+    canonical = BASE + '/' + relpath
     out = re.sub(r'(<link rel="canonical" href=")[^"]+(")',
                 lambda m: m.group(1) + canonical + m.group(2), out, count=1)
+    out = re.sub(r'(var LOCAL=\{path:")[^"]*(")',
+                 lambda m: m.group(1) + relpath + m.group(2), out, count=1)
     write(path, out)
 
 
@@ -508,6 +520,12 @@ def fill_card(tpl, p, idx):
     c = re.sub(r'(<div class="meta footer"><span><a href=")[^"]*("[^>]*>)[^<]*(<i class="ic i-flag"></i>)[^<]*(</a>)',
                lambda m: m.group(1) + '/categories/' + quote(p['cat']) + '/' + m.group(2) +
                m.group(3) + esc(p['cat']) + m.group(4), c)
+    # 自愈:模板卡片若来自曾被污染的首页,这里强制恢复 more... 按钮,
+    # 并清掉封面 <a> 内 <img> 之后误塞入的标题文字
+    c = re.sub(r'(<a\b[^>]*class="btn"[^>]*>).*?(</a>)',
+               lambda m: m.group(1) + 'more...' + m.group(2), c, count=1, flags=re.S)
+    c = re.sub(r'(<a\b[^>]*>\s*<img[^>]*>)[^<]*(</a>)',
+               lambda m: m.group(1) + m.group(2), c, count=1, flags=re.S)
     return c
 
 
@@ -564,14 +582,26 @@ def fix_home_sticky(posts):
         by_url[x['url'] + 'index.html'] = x   # 兼容旧构建链的 .../index.html 形式
     first = posts[0]
     i = s.find('<div class="segments sticky">')
-    j = s.find('<nav class="pagination"', i)
+    # 只处理「置顶文章 + 精选分类」区块。绝不能越界到 <div class="segments posts">
+    # 里的文章卡片:那边有 class="btn" 的 more... 按钮和含 <img> 的封面链接,
+    # 一旦被下面的文本替换命中,按钮文字就会变成文章标题(首页红框问题)。
+    j = s.find('<div class="segments posts">', i)
     if i == -1 or j == -1:
         return
     seg = s[i:j]
     o = seg
+    # 自愈历史污染:旧版脚本曾把置顶卡片的 more... 按钮文字换成标题,
+    # 并在封面 <a> 的 <img> 之后塞进标题文字,这里一并还原
+    seg = re.sub(r'(<a\b[^>]*class="btn"[^>]*>).*?(</a>)',
+                 lambda m: m.group(1) + 'more...' + m.group(2), seg, flags=re.S)
+    seg = re.sub(r'(<a\b[^>]*>\s*<img[^>]*>)[^<]*(</a>)',
+                 lambda m: m.group(1) + m.group(2), seg, flags=re.S)
 
     def fix_a(m):
         tag = m.group(0)
+        # 按钮 / 含图片的封面链接一律不动,保留 more... 与 <img>
+        if 'class="btn"' in tag or '<img' in tag or '<i ' in tag:
+            return tag
         hm = re.search(r'href="([^"]+)"', tag)
         if not hm:
             return tag
@@ -583,8 +613,9 @@ def fix_home_sticky(posts):
             post = first
             tag = tag.replace(u, first['url'])
         tag = re.sub(r'title="[^"]*"', 'title="' + escq(post['title']) + '"', tag)
-        tag = re.sub(r'(>)[^<]*(</a>)',
-                     lambda x: x.group(1) + esc(post['title']) + x.group(2), tag)
+        # 只替换纯文本型链接内容,不碰内部还有标签的
+        tag = re.sub(r'(>)([^<]*)(</a>)',
+                     lambda x: x.group(1) + esc(post['title']) + x.group(3), tag)
         return tag
 
     seg = re.sub(r'<a\b[^>]*>.*?</a>', fix_a, seg, flags=re.S)
