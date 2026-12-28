@@ -485,8 +485,10 @@ def fill_card(tpl, p, idx):
     wc = f'{n/1000:.1f}k' if n >= 1000 else str(n)
     mins = max(1, round(n / 1000))
     c = tpl
-    # 提取模板中的旧 url / 标题 / 日期 / 摘要 / 封面
-    m = re.search(r'href="(/20[0-9][0-9]/[^"]+/)"', c)
+    # 提取模板中的旧 url / 标题 / 日期 / 摘要 / 封面。
+    # 注意:旧构建链生成的卡片 url 可能是 '/2026/12/20/slug-xxx/index.html',
+    # 正则不能只匹配以 '/' 结尾的路径,否则 10 张卡片会全部复用模板第一张的链接。
+    m = re.search(r'href="(/20[0-9][0-9][^"]*)"', c)
     old_url = m.group(1) if m else ''
     m = re.search(r'<h3><a [^>]*>(.*?)</a></h3>', c, re.S)
     old_title = m.group(1) if m else ''
@@ -552,31 +554,48 @@ def rebuild_home_pagination(posts):
 
 
 def fix_home_sticky(posts):
-    """首页置顶/精选若引用了已删文章,改成最新文章,避免死链"""
+    """同步首页「置顶文章 / 精选分类」区块:标题跟随 md 更新,失效链接改指最新文章。"""
     if not posts:
         return
     p = os.path.join(ROOT, 'index.html')
     s = read(p)
-    valid = {x['url'] for x in posts}
+    by_url = {x['url']: x for x in posts}
+    for x in posts:
+        by_url[x['url'] + 'index.html'] = x   # 兼容旧构建链的 .../index.html 形式
     first = posts[0]
     i = s.find('<div class="segments sticky">')
     j = s.find('<nav class="pagination"', i)
     if i == -1 or j == -1:
         return
     seg = s[i:j]
-    urls = re.findall(r'href="(/20[0-9][0-9]/[^"]+/)"', seg)
-    bad = [u for u in urls if u not in valid]
-    if not bad:
-        return
-    for u in bad:
-        seg = seg.replace(u, first['url'])
-    # 同步标题与摘要文字
-    seg = re.sub(r'title="[^"]*"', 'title="' + escq(first['title']) + '"', seg)
-    seg = re.sub(r'(<h3><a [^>]*>).*?(</a></h3>)',
-                 lambda m: m.group(1) + esc(first['title']) + m.group(2), seg, flags=re.S)
-    seg = re.sub(r'(<div class="excerpt">).*?(</div>)',
-                 lambda m: m.group(1) + esc(first['summary']) + m.group(2), seg, flags=re.S)
-    write(p, s[:i] + seg + s[j:])
+    o = seg
+
+    def fix_a(m):
+        tag = m.group(0)
+        hm = re.search(r'href="([^"]+)"', tag)
+        if not hm:
+            return tag
+        u = hm.group(1)
+        if not u.startswith('/20'):
+            return tag          # 分类/标签等其它链接不动
+        post = by_url.get(u)
+        if post is None:        # 指向已删文章 → 换成最新文章,避免死链
+            post = first
+            tag = tag.replace(u, first['url'])
+        tag = re.sub(r'title="[^"]*"', 'title="' + escq(post['title']) + '"', tag)
+        tag = re.sub(r'(>)[^<]*(</a>)',
+                     lambda x: x.group(1) + esc(post['title']) + x.group(2), tag)
+        return tag
+
+    seg = re.sub(r'<a\b[^>]*>.*?</a>', fix_a, seg, flags=re.S)
+    # 置顶卡片的摘要跟随其对应文章(不一定是第一篇)
+    hm = re.search(r'href="(/20[0-9][0-9][^"]*)"', seg)
+    top = by_url.get(hm.group(1)) if hm else None
+    m = re.search(r'(<div class="excerpt">)(.*?)(</div>)', seg, re.S)
+    if m and top and m.group(2) != esc(top['summary']):
+        seg = seg[:m.start(2)] + esc(top['summary']) + seg[m.end(2):]
+    if seg != o:
+        write(p, s[:i] + seg + s[j:])
 
 
 # ------------------------------------------------- 全站外壳(计数/随机文章)
