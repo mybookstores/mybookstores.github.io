@@ -313,6 +313,27 @@ def replace_main(shell, inner):
     return shell[:i] + new_main + shell[j:]
 
 
+def page_title(rel):
+    """按页面路径生成 <title>;新建页若套模板会继承 2024 / Hexo 等旧标题"""
+    a = rel.split('/') if rel else []
+    if not a:
+        return SUFFIX
+    if a[0] == 'archives':
+        if len(a) == 1:
+            t = '归档'
+        elif len(a) == 2:
+            t = a[1] + ' 年 - 归档'
+        else:
+            t = a[1] + ' 年 / ' + a[2] + ' 月 - 归档'
+    elif a[0] == 'categories':
+        t = '全部分类' if len(a) == 1 else '分类：' + unquote(a[1])
+    elif a[0] == 'tags':
+        t = '全部标签' if len(a) == 1 else '标签：' + unquote(a[1])
+    else:
+        return None
+    return t + ' | ' + SUFFIX
+
+
 def write_index_page(rel, tpl_name, inner):
     path = os.path.join(ROOT, rel, 'index.html')
     # 页面已存在时以自身为外壳(保真度最高),只有新建页才用模板
@@ -328,6 +349,10 @@ def write_index_page(rel, tpl_name, inner):
                 lambda m: m.group(1) + canonical + m.group(2), out, count=1)
     out = re.sub(r'(var LOCAL=\{path:")[^"]*(")',
                  lambda m: m.group(1) + relpath + m.group(2), out, count=1)
+    title = page_title(rel)
+    if title:
+        out = re.sub(r'<title>.*?</title>', '<title>' + esc(title) + '</title>', out,
+                     count=1, flags=re.S)
     write(path, out)
 
 
